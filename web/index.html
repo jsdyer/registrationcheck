@@ -1,40 +1,15 @@
-<!doctype html>
-<html lang="en-CA">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
-  {{VISIT_COUNTER}}
-</head>
-<body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+<!doctype html><html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}">
+<title>Canadian Money Services Business Registration Lookup · CoolCode</title>
+<link rel="stylesheet" href="{{ASSET_PREFIX}}style.css">{{VISIT_COUNTER}}<script type="module" src="{{ASSET_PREFIX}}app.mjs"></script></head>
+<body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#lookup">Skip to search</a>
+<header><div class="wrap nav"><a class="wordmark" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><a href="./guide/">Registry guide</a></div></header>
+<main class="wrap"><section class="intro"><p class="kicker">FINTRAC · Canadian business records</p><h1>{{TITLE}}</h1><p class="standfirst">Look up a money services business by name, MSB number or the website it submitted to FINTRAC.</p>{{COMMITMENTS}}</section>
+<section class="lookup" id="lookup" aria-labelledby="search-title"><h2 id="search-title">Find a registration</h2><form id="form">
+<label for="query">Business name, registration number or website</label><div class="query-row"><input id="query" type="search" autocomplete="off" placeholder="e.g. WISE, M15193392 or wise.com"><button class="primary" type="submit">Search registry</button></div>
+<div class="filters"><label>Search field <select id="mode"><option value="auto">Automatic</option><option value="name">Legal or operating name</option><option value="number">Exact MSB number</option><option value="website">Website hostname</option></select></label><label>Registration status <select id="status"><option value="">All statuses</option></select></label></div></form>
+<p class="examples"><span>Try a lookup</span> <button data-q="M15193392">Wise by number</button> <button data-q="kraken.com">Kraken by website</button> <button id="browse">Browse all</button></p></section>
+<div class="work"><section id="matches" class="panel results" aria-labelledby="matches-title"><h2 id="matches-title">Search results</h2><p id="summary" role="status" aria-live="polite">Loading the saved registry…</p><div id="rows"></div><nav id="pages" aria-label="Result pages" hidden><button id="prev">Previous</button><span id="page-label"></span><button id="next">Next</button></nav></section>
+<section class="panel report" id="report" aria-labelledby="report-title" tabindex="-1"><p class="kicker">Registry record</p><h2 id="report-title">Record details</h2><p id="record-hint">Choose a result to compare the legal and operating names, submitted website and registration dates.</p><div id="details"></div></section></div>
+<section class="context"><div><h2>About this register</h2><p><!-- record-summary --></p><p>FINTRAC updates its registry monthly. Website entries are text supplied to FINTRAC. A registration records a business’s status under the registration rules. FINTRAC does not license or endorse the business.</p><p>Searches run on your device. Submitted websites are shown as text and are never contacted by this tool.</p></div><div><a href="./guide/">How to read the status and dates →</a><a href="https://fintrac-canafe.canada.ca/msb-esm/reg-eng">Official FINTRAC registry ↗</a><a href="./data/status.json">Snapshot details</a></div></section>
+<!-- common-use-links --><noscript><p>JavaScript is required for the local search. The <a href="./guide/">registry guide</a> includes a saved example and links to FINTRAC’s original file.</p></noscript></main><footer><div class="wrap nav"><a href="{{SOURCE_URL}}">Source code</a>{{ISSUE_LINK}}</div></footer></body></html>

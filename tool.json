@@ -1,16 +1,25 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "registrationcheck",
+  "title": "Registration Check",
+  "description": "Search FINTRAC’s Canadian money services business registry by legal name, operating name, registration number or submitted website. Compare the published status and dates.",
+  "category": "disclosures",
+  "tags": [
+    "FINTRAC",
+    "MSB",
+    "registration number",
+    "money transfer",
+    "foreign exchange",
+    "virtual currency",
+    "registered business",
+    "Canada"
+  ],
+  "icon": "search-check",
+  "url": "/registrationcheck/",
+  "source": "https://github.com/jsdyer/registrationcheck",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "FINTRAC publishes the money services business registry monthly. The lookup shows the source status and the dates printed on each row."
   }
 }
