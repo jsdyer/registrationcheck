@@ -13,7 +13,7 @@
     "registered business",
     "Canada"
   ],
-  "icon": "search-check",
+  "icon": "badge-check",
   "url": "/registrationcheck/",
   "source": "https://github.com/jsdyer/registrationcheck",
   "hosting": "project",
