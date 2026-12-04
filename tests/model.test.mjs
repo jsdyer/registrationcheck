@@ -27,3 +27,8 @@ test('links accept an exact registration and invalid calendar dates remain disti
  assert.equal(isCalendarDate('2028-02-29'),true);
  assert.equal(isCalendarDate('2029-04-31'),false);
 });
+test('for identical names the registered entry comes first and older numbers remain searchable',()=>{
+ const rows=[{...all[0],number:'M10000000',status:'Ceased'}, {...all[0],number:'N300000000'}];
+ assert.deepEqual(search(rows,'Café Finance').map(r=>r.number),['N300000000','M10000000']);
+ assert.equal(search(rows,'M10000000')[0].status,'Ceased');
+});

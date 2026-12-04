@@ -48,7 +48,7 @@ export function search(rows, query, mode = 'auto', status = '') {
     }
     scored.push({r,score});
   }
-  return scored.sort((a,b)=> a.score-b.score || a.r.legal.localeCompare(b.r.legal,'en') || a.r.number.localeCompare(b.r.number)).map(x=>x.r);
+  return scored.sort((a,b)=> a.score-b.score || a.r.legal.localeCompare(b.r.legal,'en') || Number(b.r.status==='Registered')-Number(a.r.status==='Registered') || (b.r.initial || '').localeCompare(a.r.initial || '') || a.r.number.localeCompare(b.r.number)).map(x=>x.r);
 }
 
 export function linkedNumber(hash) {

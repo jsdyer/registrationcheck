@@ -3,7 +3,7 @@
 [Search the Canadian MSB registry](https://coolcode.ca/registrationcheck/) by FINTRAC registration number, legal name, operating name or submitted website. The result includes FINTRAC’s exact status and its registration, expiry, cessation and revocation dates where supplied.
 
 <!-- coolcode:guide -->
-Search a money services business by MSB number, legal or operating name, or submitted website hostname. Compare all the rows listed under a number and use the printed status alongside the dates. FINTRAC may keep a registration active while a renewal is being processed. Registration does not mean FINTRAC licenses or endorses the business.
+Try PayPal to compare registration numbers under the same legal name. Each status applies to its own record. The withdrawal guide explains where to look for the sender of a bank deposit. FINTRAC lists businesses and services without identifying individual payments or endorsing a provider.
 <!-- /coolcode:guide -->
 
 ## Using a record
@@ -11,6 +11,8 @@ Search a money services business by MSB number, legal or operating name, or subm
 The [source guide](https://coolcode.ca/registrationcheck/guide/) includes a worked example. Open [M15193392](https://coolcode.ca/registrationcheck/#msb=M15193392) to compare the legal and operating names with its website and published dates. Search partial names or exact numbers. Website searches compare the whole hostname and treat a leading www. as optional. A website match cannot authenticate a message or establish control of a domain. Submitted sites appear as text. Queries and selected records stay in the browser. A shared fragment carries only the selected public registration number.
 
 FINTRAC’s [register and status definitions](https://fintrac-canafe.canada.ca/msb-esm/reg-eng) identify four statuses. Always display the status FINTRAC supplies. A registered business may have a printed expiry date before the file’s modification date. The public export supplies no renewal history for an individual registration. Some registration numbers appear on multiple rows, sometimes with different statuses. Record details retain every row under a selected number. An empty search result cannot establish a registration violation.
+
+The [withdrawal guide](https://coolcode.ca/registrationcheck/guide/#withdrawal) rebuilds its PayPal example from every exact legal-name match in the saved edition. Details link other numbers across all statuses using trimmed, case-insensitive legal names. Review the agreement link and example name when updating the guide. Never infer succession from matching names.
 
 ## Source and schedule
 

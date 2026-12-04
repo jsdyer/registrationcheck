@@ -1,4 +1,5 @@
 """Check the FINTRAC lookup at its project subpath on desktop and mobile."""
+import json
 import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -55,6 +56,28 @@ def main():
                 expect(page.locator('#details')).to_contain_text('WISE')
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                 page.screenshot(path=screenshots/'mobile.png',full_page=True)
+                # Exercise related numbers against the current edition without pinning
+                # a status or requiring a particular historical record to remain listed.
+                data=json.loads((ROOT/'dist/data/registry.json').read_text())
+                numbers={row[data['fields'].index('number')] for row in data['rows']
+                         if row[data['fields'].index('legal')].strip().upper()=='PAYPAL CANADA CO.'}
+                page.get_by_role('button',name='PayPal registrations').click()
+                if numbers:
+                    expect(page.locator('#details')).to_contain_text('Canadian account agreement')
+                    first=page.locator('#report-title').inner_text()
+                    assert first in numbers
+                    page.get_by_role('link',name='Link to this registration number').click()
+                    if len(numbers)>1:
+                        other=next(iter(numbers-{first}))
+                        page.locator(f'.related a[href="#msb={other}"]').first.click()
+                        expect(page.locator('#report-title')).to_have_text(other)
+                        page.go_back()
+                        expect(page.locator('#report-title')).to_have_text(first)
+                    page.get_by_role('link',name='How to trace a PayPal withdrawal').first.click()
+                    expect(page.locator('#withdrawal')).to_contain_text('bank trace reference')
+                    for number in numbers:
+                        expect(page.locator(f'#withdrawal a[href="../#msb={number}"]').first).to_be_visible()
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                 assert not errors, errors
                 browser.close()
         finally:

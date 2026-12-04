@@ -36,8 +36,21 @@ def publish(stage):
         worked = ''.join(parts)
     else:
         worked = '<p>The current file contains no row for the previous example, M15193392. Open the official register to check a new number.</p>'
+    paypal = [dict(zip(fields, row, strict=True)) for row in rows
+              if row[fields.index('legal')].strip().upper() == 'PAYPAL CANADA CO.']
+    lines = []
+    for record in sorted(paypal, key=lambda r: r['initial'], reverse=True):
+        number = escape(record['number'])
+        dates = [f'{label} {escape(record[key])}' for key, label in
+                 [('initial','Registered'), ('expiry','Printed expiry'), ('cessation','Ceased'),
+                  ('revocation','Revoked')] if record[key]]
+        lines.append(f'<li><a href="../#msb={number}">{number}</a> · <strong>{escape(record["status"])}</strong>'
+                     f'<br>{escape(record["operating"])}<br>{" · ".join(dates)}</li>')
+    records = ('<ul>' + ''.join(lines) + '</ul>' if lines else
+               '<p>This edition has no exact PayPal Canada Co. match. Check the current register.</p>')
+    records += '<p>' + summary + '</p>'
     guide = stage / 'guide/index.html'
-    guide.write_text(guide.read_text().replace('<!-- record-summary -->',summary).replace('<!-- wise-example -->',worked))
+    guide.write_text(guide.read_text().replace('<!-- record-summary -->',summary).replace('<!-- wise-example -->',worked).replace('<!-- paypal-example -->',records))
     base = 'https://coolcode.ca/registrationcheck/'
     (stage / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                        + ''.join(f'  <url><loc>{base}{p}</loc></url>\n' for p in ('','guide/')) + '</urlset>\n')

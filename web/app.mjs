@@ -11,6 +11,42 @@ function el(tag, text = '', cls = '') {
   if (cls) item.className = cls;
   return item;
 }
+function link(text, href) {
+  const a = el('a', text);
+  a.href = href;
+  return a;
+}
+const meaning = {
+  Registered: 'FINTRAC lists this registration as active in the saved file. Check the official register for changes.',
+  Ceased: 'The business reported that it stopped offering the covered services. Check for other numbers under the same legal name.',
+  Expired: 'This registration expired. Check for a separate registration under the same name.',
+  Revoked: 'FINTRAC revoked this registration. See the official register for the published status.'
+};
+function context(card, row) {
+  const name = row.legal.trim().toUpperCase();
+  const related = name ? all.filter(r => r.number !== row.number && r.legal.trim().toUpperCase() === name) : [];
+  const paypal = name === 'PAYPAL CANADA CO.';
+  card.append(el('p', meaning[row.status] || 'Read the status in the official register.'));
+  if (paypal) {
+    card.append(el('p','PayPal Canada Co. is the company named in the Canadian account agreement. This number identifies a registration. It cannot tell you which bank or processor delivered a particular withdrawal.'));
+  }
+  if (related.length) {
+    const box = el('div','','related');
+    box.append(el('strong','Other records with this legal name'));
+    const list = el('ul');
+    for (const r of related.sort((a,b)=>b.initial.localeCompare(a.initial))) {
+      const li = el('li');
+      li.append(link(r.number + ' · ' + r.status, '#msb=' + encodeURIComponent(r.number)));
+      if (r.initial) li.append(' · registered ' + r.initial);
+      list.append(li);
+    }
+    box.append(list, el('small','These are name matches across all statuses. The register does not explain why a number changed or confirm a corporate link.'));
+    card.append(box);
+  }
+  const help = el('p');
+  help.append(link(paypal ? 'How to trace a PayPal withdrawal' : 'What does registration tell me about a transfer?', './guide/#withdrawal'));
+  card.append(help);
+}
 function detail(rows) {
   $('details').replaceChildren();
   $('record-hint').hidden = !!rows.length;
@@ -22,6 +58,7 @@ function detail(rows) {
   for (const r of rows) {
     const card = el('article'), dl = el('dl');
     card.append(el('span', r.status, 'badge ' + r.status.toLowerCase()), el('h3', r.legal));
+    context(card, r);
     for (const [label,val] of [['Legal name',r.legal],['Operating name',r.operating],['Submitted website',r.website],
       ['Services offered',r.services],['Initial registration',r.initial],['Printed expiry',r.expiry],['Cessation date',r.cessation],
       ['Revocation date',r.revocation],['Foreign MSB indicator',r.foreign]]) {
@@ -35,7 +72,9 @@ function detail(rows) {
   }
   const share = el('a','Link to this registration number');
   share.href = '#msb=' + encodeURIComponent(rows[0].number);
-  $('details').append(share);
+  const verify = el('p');
+  verify.append(link('Verify in the official FINTRAC registry', 'https://fintrac-canafe.canada.ca/msb-esm/reg-eng'));
+  $('details').append(share, verify);
 }
 function select(n, move = false) {
   current = n;
@@ -73,7 +112,12 @@ function lookup(q) {
 }
 function followHash() {
   const n=linkedNumber(location.hash);
-  if (n && all.length) lookup(n);
+  if (n && all.length) {
+    lookup(n);
+    const target = hits.length ? $('report') : $('matches');
+    if (hits.length) target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  }
 }
 function clearLink() {
   if (location.hash.startsWith('#msb=')) history.replaceState(null,'', location.pathname+location.search);
