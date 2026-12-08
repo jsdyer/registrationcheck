@@ -32,3 +32,16 @@ test('for identical names the registered entry comes first and older numbers rem
  assert.deepEqual(search(rows,'Café Finance').map(r=>r.number),['N300000000','M10000000']);
  assert.equal(search(rows,'M10000000')[0].status,'Ceased');
 });
+test('both registers share name searches but keep distinct statuses, identifiers and source links',async()=>{
+ const {linkedAccount,bankURL}=await import('../web/model.mjs');
+ const id='251b221d-5b98-ef11-8a68-000d3a84a24c';
+ const rows=indexRows({...data,bank:[{number:id,legal:'Café Finance',alternate:'Autre nom',operating:'Example',status:'In Review'}]});
+ assert.equal(search(rows,'Cafe Finance').length,3);
+ assert.equal(search(rows,'autre nom','name','In Review','bank').length,1);
+ assert.equal(search(rows,'Example','website','','bank').length,0);
+ assert.equal(search(rows,'','auto','Registered','bank').length,0);
+ assert.equal(linkedAccount('#psp='+id),id);
+ assert.equal(linkedAccount('#psp=bad'),'');
+ assert.match(bankURL(rows.at(-1)),/list-of-applicants\/psp-applicant-details\/\?account_id=/);
+ assert.match(bankURL({...rows.at(-1),status:'Revoked'}),/refused-or-revoked-registrations/);
+});

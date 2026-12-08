@@ -8,3 +8,5 @@
 .related li+li{margin-top:.5rem}
 .related a{color:#124b39}
 #report,#withdrawal{scroll-margin-top:1rem}
+
+.result small{display:block;overflow-wrap:anywhere}.result,.report{overflow-wrap:anywhere}.badge.refused{background:#ffe3df;color:#782823}.badge.in-review{background:#fff0cb;color:#60450a}

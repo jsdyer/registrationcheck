@@ -1,7 +1,7 @@
 {
   "id": "registrationcheck",
   "title": "Registration Check",
-  "description": "Search FINTRAC’s Canadian money services business registry by legal name, operating name, registration number or submitted website. Compare the published status and dates.",
+  "description": "Search FINTRAC money services businesses and Bank of Canada payment providers by name. Check registrations, applications, refusals and revocations in the official records.",
   "category": "disclosures",
   "tags": [
     "FINTRAC",
@@ -11,7 +11,14 @@
     "foreign exchange",
     "virtual currency",
     "registered business",
-    "Canada"
+    "Canada",
+    "Bank of Canada",
+    "payment service provider",
+    "PSP",
+    "retail payments",
+    "RPAA",
+    "Wise",
+    "PayPal"
   ],
   "icon": "badge-check",
   "url": "/registrationcheck/",
@@ -20,6 +27,6 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "FINTRAC publishes the money services business registry monthly. The lookup shows the source status and the dates printed on each row."
+    "detail": "Weekly checks of FINTRAC’s money services registry and the Bank of Canada’s payment provider lists. Each source keeps its own status and verification date."
   }
 }

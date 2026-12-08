@@ -1,11 +1,10 @@
 {
   "source": "https://fintrac-canafe.canada.ca/msb-esm/reg-eng",
   "csv": "https://fintrac-canafe.canada.ca/msb-esm/reg-eng.csv",
-  "file_modified_at": "2026-12-03T14:05:52+00:00",
-  "checked_at": "2026-12-08T03:31:43+00:00",
+  "file_modified_at": "2026-12-08T11:57:22+00:00",
+  "checked_at": "2026-12-08T20:23:59+00:00",
   "source_sha256": "771ff0d05c325256df6aecfc8fd65e3daa5ae81b33664914d2aa9376af5bb25f",
   "source_bytes": 2816344,
-  "data_sha256": "bfb231e82ec904aa41ae030c6dfaf4b8e6e17b453087d67ce43377d05166626e",
   "record_count": 9273,
   "distinct_numbers": 9270,
   "repeated_numbers": 3,
@@ -14,5 +13,20 @@
     "Expired": 2611,
     "Registered": 4604,
     "Revoked": 409
-  }
+  },
+  "bank": {
+    "source": "https://www.bankofcanada.ca/regulatory-oversight/retail-payments/psp-registry/",
+    "api": "https://www.bankofcanada.ca/rps-api/cif2/accounts/list",
+    "terms": "https://www.bankofcanada.ca/terms/",
+    "checked_at": "2026-12-08T20:24:03+00:00",
+    "source_sha256": "930e20a9d1e896474c7d025e9e35d040c4566b7fa09ce1914e0767a49c1b53ab",
+    "record_count": 2413,
+    "status_counts": {
+      "Registered": 1912,
+      "In Review": 419,
+      "Refused": 63,
+      "Revoked": 19
+    }
+  },
+  "data_sha256": "8dca440d751e43e5cdbb5ac2910ae2f3f836124a1530442510b35139206c9792"
 }

@@ -1,4 +1,5 @@
-"""Download FINTRAC's public CSV and retain its records and file provenance."""
+"""Refresh independent FINTRAC and Bank of Canada snapshots with source provenance."""
+import payments
 import argparse
 import csv
 import gzip
@@ -64,29 +65,61 @@ def download():
         return csv_path.read_bytes(), modified
 
 
-def collect(folder):
+def fintrac(previous):
     raw, modified = download()
     rows = parse_csv(raw)
-    path = folder / 'status.json'
-    previous = json.loads(path.read_text()) if path.exists() else {}
     if len(rows) < max(1000, previous.get('record_count', 0) * 0.78):
         raise ValueError('Unexpected registry size decrease. Retaining prior capture pending review.')
     numbers = Counter(r[2] for r in rows)
-    payload = json.dumps({'fields': FIELDS, 'rows': rows}, ensure_ascii=False, separators=(',', ':')).encode()
     status = {'source': REGISTRY, 'csv': SOURCE, 'file_modified_at': modified,
               'checked_at': datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
               'source_sha256': hashlib.sha256(raw).hexdigest(), 'source_bytes': len(raw),
-              'data_sha256': hashlib.sha256(payload).hexdigest(), 'record_count': len(rows),
+              'record_count': len(rows),
               'distinct_numbers': len(numbers), 'repeated_numbers': sum(n > 1 for n in numbers.values()),
               'status_counts': dict(sorted(Counter(r[4] for r in rows).items()))}
-    folder.mkdir(parents=True, exist_ok=True)
+    return rows,status
+
+
+def collect(folder):
+    path=folder/'status.json'
+    status=json.loads(path.read_text()) if path.exists() else {}
+    data={}
+    if status:
+        old=gzip.decompress((folder/'registry.json.gz').read_bytes())
+        if hashlib.sha256(old).hexdigest()!=status['data_sha256']:
+            raise ValueError('Previous snapshot checksum mismatch')
+        data=json.loads(old)
+    bank=status.pop('bank',{})
+    failed=[]
+    for name,fetch,prior in [('rows',fintrac,status),('bank',payments.collect,bank)]:
+        try:
+            rows,meta=fetch(prior)
+        except Exception as exc:
+            if not data.get(name):
+                raise
+            failed.append(name)
+            prior['failed_attempt_at']=datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+            print(f'::warning::{name} check failed ({type(exc).__name__}). Keeping its previous verified date.')
+        else:
+            data[name]=rows
+            if name=='rows':
+                data['fields']=FIELDS
+                status=meta
+            else:
+                bank=meta
+    if len(failed)==2:
+        raise RuntimeError('Neither registry could be refreshed')
+    status['bank']=bank
+    payload=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()
+    status['data_sha256']=hashlib.sha256(payload).hexdigest()
+    folder.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=folder) as temp:
         temp = Path(temp)
         (temp / 'registry.json.gz').write_bytes(gzip.compress(payload, mtime=0))
         (temp / 'status.json').write_text(json.dumps(status, indent=2) + '\n')
         for name in ('registry.json.gz', 'status.json'):
             (temp / name).replace(folder / name)
-    print(f"Saved {len(rows):,} rows and {len(numbers):,} distinct registration numbers.")
+    print(f"Saved {len(data['rows']):,} FINTRAC rows and {len(data['bank']):,} Bank accounts.")
 
 
 if __name__ == '__main__':

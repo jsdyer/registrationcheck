@@ -1,4 +1,5 @@
 """Validate the offline capture and publish readable records and provenance."""
+from collections import Counter
 from datetime import date
 from hashlib import sha256
 from html import escape
@@ -23,8 +24,21 @@ def publish(stage):
              if status['file_modified_at'] else 'FINTRAC did not supply an HTTP modification date.')
     summary = (f"{len(rows):,} source rows cover {status['distinct_numbers']:,} distinct registration numbers. "
                f"{dates} This copy was checked on {escape(status['checked_at'][:10])} UTC.")
+    bank=status['bank']
+    accounts=registry['bank']
+    if (len(accounts)!=bank['record_count'] or len({r['number'] for r in accounts})!=len(accounts)
+            or Counter(r['status'] for r in accounts)!=bank['status_counts']):
+        raise ValueError('Bank snapshot and counts disagree')
+    counts=bank['status_counts']
+    bank_summary='Bank of Canada lists checked '+date.fromisoformat(bank['checked_at'][:10]).isoformat()+' UTC. '+', '.join(
+        f"{counts.get(key,0):,} {key.lower()}" for key in ('Registered','In Review','Refused','Revoked'))+'.'
+    def warning(meta):
+        return (' The '+date.fromisoformat(meta['failed_attempt_at'][:10]).isoformat()+
+                ' UTC check failed. The previous verified copy is shown.') if meta.get('failed_attempt_at') else ''
+    summary+=warning(status)
+    bank_summary+=warning(bank)
     page = stage / 'index.html'
-    page.write_text(page.read_text().replace('<!-- record-summary -->',summary))
+    page.write_text(page.read_text().replace('<!-- record-summary -->',summary).replace('<!-- bank-summary -->',bank_summary))
     example = [dict(zip(fields, r, strict=True)) for r in rows if r[fields.index('number')] == 'M15193392']
     if example:
         parts = []
@@ -50,7 +64,7 @@ def publish(stage):
                '<p>This edition has no exact PayPal Canada Co. match. Check the current register.</p>')
     records += '<p>' + summary + '</p>'
     guide = stage / 'guide/index.html'
-    guide.write_text(guide.read_text().replace('<!-- record-summary -->',summary).replace('<!-- wise-example -->',worked).replace('<!-- paypal-example -->',records))
+    guide.write_text(guide.read_text().replace('<!-- record-summary -->',summary).replace('<!-- bank-summary -->',bank_summary).replace('<!-- wise-example -->',worked).replace('<!-- paypal-example -->',records))
     base = 'https://coolcode.ca/registrationcheck/'
     (stage / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                        + ''.join(f'  <url><loc>{base}{p}</loc></url>\n' for p in ('','guide/')) + '</urlset>\n')

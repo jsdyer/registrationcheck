@@ -33,3 +33,45 @@ class RegistryTests(unittest.TestCase):
             parse_csv(self.csv_file([row]))
         with self.assertRaises(ValueError):
             parse_csv(b'short,header\r\na,b')
+
+class BankTests(unittest.TestCase):
+    def test_status_mismatch_duplicate_and_missing_groups_fail(self):
+        import json, payments
+        groups={k:[] for k in payments.GROUPS}
+        row=dict(id='251b221d-5b98-ef11-8a68-000d3a84a24c',en_legal_name='',fr_legal_name='Exemple',
+                 main_trade_name='Demo',head_office_country='Canada',status='In Review',group_label='in_review',
+                 registration_date=None,created_on='2026-01-02 10:00:00',has_violations=0)
+        groups['in_review'].append(row)
+        def parse():return payments.parse(json.dumps(dict(accounts=groups)))
+        self.assertEqual(parse()[0]['legal'],'Exemple')
+        self.assertEqual(parse()[0]['applied'],'2026-01-02')
+        self.assertIsNone(parse()[0]['violations'])
+        groups['in_review'].append(row)
+        with self.assertRaises(ValueError):parse()
+        groups['in_review'].pop()
+        row['status']='Registered'
+        with self.assertRaises(ValueError):parse()
+        groups.pop('refused')
+        with self.assertRaises(ValueError):parse()
+
+    def test_independent_failures_keep_the_original_dates(self):
+        import tempfile,json,refresh,shutil
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for name in ('registry.json.gz','status.json'):
+                shutil.copy(Path(__file__).parents[1]/'web/data'/name,root)
+            status=lambda:json.loads((root/'status.json').read_text())
+            before=status()
+            with patch('refresh.fintrac',side_effect=ValueError),patch('payments.collect',return_value=([{}],dict(checked_at='later'))):
+                refresh.collect(root)
+            self.assertEqual(status()['checked_at'],before['checked_at'])
+            self.assertIn('failed_attempt_at',status())
+            self.assertEqual(status()['bank']['checked_at'],'later')
+            with patch('refresh.fintrac',return_value=([[]],dict(checked_at='new'))),patch('payments.collect',side_effect=ValueError):
+                refresh.collect(root)
+            self.assertEqual(status()['checked_at'],'new')
+            self.assertIn('failed_attempt_at',status()['bank'])
+            self.assertEqual(status()['bank']['checked_at'],'later')
+            with patch('refresh.fintrac',side_effect=ValueError),patch('payments.collect',side_effect=ValueError):
+                with self.assertRaises(RuntimeError):refresh.collect(root)
