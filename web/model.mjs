@@ -138,3 +138,63 @@ export function isCalendarDate(text) {
   const value = new Date(text + "T00:00:00Z");
   return !Number.isNaN(+value) && value.toISOString().slice(0, 10) === text;
 }
+
+// Explain only fields actually searched. A Bank name may contain a domain
+// string even though the Bank file has no authoritative website field.
+export function matchReason(row, query, mode = "auto") {
+  const q = folded(query);
+  if (!q) return "Browse selection";
+  const host = hostname(q);
+  if (mode === "number" || (mode === "auto" && /^[a-z]\d{8,10}$/.test(q)))
+    return row.number === q.toUpperCase() ? "Exact MSB number" : "";
+  if (mode === "website" || (mode === "auto" && host && row.authority !== "bank"))
+    return host && row.hosts.includes(host) ? "Submitted hostname · " + host : "";
+  const labels = [["legal", "Legal name"], ["alternate", "Other legal name"], ["operating", "Operating name"]];
+  for (const [explain, matches] of [
+    ["exact", name => name === q],
+    ["starts with search", name => name.startsWith(q)],
+    ["contains search", name => name.includes(q)],
+  ]) {
+    const field = labels.find(([k]) => row[k] && matches(folded(row[k])));
+    if (field) return field[1] + " · " + explain + " · " + row[field[0]];
+  }
+  return "";
+}
+
+export function statusEvidence(row, snapshot) {
+  const bank = row.authority === "bank";
+  const dates = {
+    Registered: ["Initial registration", row.initial],
+    Ceased: ["Cessation", row.cessation],
+    Expired: ["Printed expiry", row.expiry],
+    Revoked: ["Revocation", row.revocation],
+    "In Review": ["Application", row.applied],
+  };
+  const [label, value] = dates[row.status] || [];
+  const source = bank ? snapshot.bank : snapshot;
+  return {
+    identifier: (bank ? "Bank of Canada record ID · " : "FINTRAC MSB number · ") + row.number,
+    checked: source.checked_at.slice(0,10),
+    event: value ? label + " · " + value + (isCalendarDate(value) ? "" : " (invalid source date)")
+      : "No event date supplied for this status",
+    edition: bank || !source.file_modified_at ? "" : "FINTRAC file modified " + source.file_modified_at.slice(0,10),
+  };
+}
+
+// Each position refers to a whole source ID, including repeated FINTRAC rows.
+// Only known ID formats and real check dates can be decoded or shared.
+export function linkedComparison(hash) {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  const ids = (params.get("compare") || "").split(",");
+  const dates = (params.get("checked") || "").split(",");
+  if (ids.length !== 2 || dates.length !== 2 || !dates.every(isCalendarDate)) return null;
+  const pair = ids.map((id, i) => {
+    const safe = encodeURIComponent(id);
+    return { id: linkedNumber("#msb="+safe) || linkedAccount("#psp="+safe), checked: dates[i] };
+  });
+  return pair.every(x=>x.id) && pair[0].id !== pair[1].id ? pair : null;
+}
+export function comparisonLink(pair) {
+  const hash = "#compare="+pair.map(x=>x.id).join(",")+"&checked="+pair.map(x=>x.checked).join(",");
+  return linkedComparison(hash) ? hash : "";
+}

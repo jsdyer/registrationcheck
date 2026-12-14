@@ -1,7 +1,7 @@
 <!doctype html><html lang="en-CA"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}">
 <title>Canadian Money Services and Payment Provider Registration Lookup · CoolCode</title>
-<link rel="stylesheet" href="{{ASSET_PREFIX}}style.css">{{VISIT_COUNTER}}<script type="module" src="{{ASSET_PREFIX}}app.mjs?v=3"></script></head>
+<link rel="stylesheet" href="{{ASSET_PREFIX}}style.css">{{VISIT_COUNTER}}<script type="module" src="{{ASSET_PREFIX}}app.mjs?v=4"></script></head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#lookup">Skip to search</a>
 <header><div class="wrap nav"><a class="wordmark" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><a href="./guide/">Registry guide</a></div></header>
 <main class="wrap"><section class="intro"><p class="kicker">FINTRAC · Bank of Canada</p><h1>{{TITLE}}</h1><p class="standfirst">Search both registers by business name. Each result keeps its regulator and status. MSB number and website searches cover FINTRAC only.</p>{{COMMITMENTS}}</section>
@@ -9,7 +9,18 @@
 <label for="query">Business name, registration number or website</label><div class="query-row"><input id="query" type="search" autocomplete="off" placeholder="e.g. WISE, M15193392 or wise.com"><button class="primary" type="submit">Search registry</button></div>
 <div class="filters"><label>Register <select id="authority"><option value="">Both registers</option><option value="fintrac">FINTRAC · Money services</option><option value="bank">Bank of Canada · Payments</option></select></label><label>Search field <select id="mode"><option value="auto">Automatic</option><option value="name">Legal or operating name</option><option value="number">Exact MSB number</option><option value="website">Website hostname</option></select></label><label>Registration status <select id="status"><option value="">All statuses</option></select></label></div></form>
 <p class="examples"><span>Try a lookup</span> <button data-q="Wise">Wise in both registers</button> <button data-authority="fintrac" data-q="PAYPAL CANADA CO.">PayPal registrations</button> <button data-q="M15193392">Wise by number</button> <button data-q="kraken.com">Kraken by website</button> <button id="browse">Browse all</button></p><a href="./guide/#withdrawal">Who sends a PayPal withdrawal to my bank?</a></section>
-<div class="work"><section id="matches" class="panel results" aria-labelledby="matches-title"><h2 id="matches-title">Search results</h2><p id="summary" role="status" aria-live="polite">Loading the saved registry…</p><p id="split"></p><div id="rows"></div><nav id="pages" aria-label="Result pages" hidden><button id="prev">Previous</button><span id="page-label"></span><button id="next">Next</button></nav></section>
+<section class="panel comparison" id="compare" tabindex="-1" aria-labelledby="compare-title" hidden>
+<h2 id="compare-title">Compare two public records</h2>
+<p id="compare-note" role="status"></p>
+<div id="pair"></div>
+<div class="share-row" id="share-row" hidden>
+<a id="pair-link">Link to this dated comparison</a>
+<button id="copy-pair" class="linkbutton" type="button">Copy link</button>
+<span id="copy-result" role="status"></span>
+</div>
+<p><small>Links carry two public IDs and the source check dates. They open the latest available records. A shared name or a registration cannot establish identity or safety.</small></p>
+</section>
+<div class="work"><section id="matches" class="panel results" aria-labelledby="matches-title"><h2 id="matches-title">Search results</h2><p id="summary" role="status" aria-live="polite">Loading the saved registry…</p><p id="split"></p><p class="compare-hint">Select Compare on two results to see their IDs, source dates and status together.</p><div id="rows"></div><nav id="pages" aria-label="Result pages" hidden><button id="prev">Previous</button><span id="page-label"></span><button id="next">Next</button></nav></section>
 <section class="panel report" id="report" aria-labelledby="report-title" tabindex="-1"><p class="kicker">Registry record</p><h2 id="report-title">Record details</h2><p id="record-hint">Choose a result to compare the legal and operating names, submitted website and registration dates.</p><div id="details"></div></section></div>
 <section class="context"><div><h2>FINTRAC money services businesses</h2><p><!-- record-summary --></p><p>FINTRAC updates its registry monthly. Website entries are text supplied to FINTRAC. A registration records a business’s status under the registration rules. FINTRAC does not license or endorse the business.</p><h2>Bank of Canada payment providers</h2><p><!-- bank-summary --></p>
 <p>CoolCode selects and reformats fields from the Bank of Canada’s public lists under its <a href="https://www.bankofcanada.ca/terms/">terms of use</a>. This independent lookup has no Bank endorsement. Similar names can belong to different businesses. Check each official entry before relying on its status.</p><p>Searches run on your device. Submitted websites are shown as text and are never contacted by this tool.</p></div><div><a href="./guide/">How to read the status and dates →</a><a href="https://fintrac-canafe.canada.ca/msb-esm/reg-eng">Official FINTRAC registry ↗</a><a href="https://www.bankofcanada.ca/regulatory-oversight/retail-payments/psp-registry/">Registered payment providers ↗</a><a href="https://www.bankofcanada.ca/regulatory-oversight/retail-payments/list-of-applicants/">Applications under review ↗</a><a href="https://www.bankofcanada.ca/regulatory-oversight/retail-payments/refused-or-revoked-registrations/">Refusals and revocations ↗</a><a href="./data/status.json">Snapshot details</a></div></section>

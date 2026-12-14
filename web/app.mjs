@@ -4,8 +4,12 @@ import {
   linkedNumber,
   linkedAccount,
   bankURL,
+  matchReason,
+  statusEvidence,
+  linkedComparison,
+  comparisonLink,
   search,
-} from "./model.mjs";
+} from "./model.mjs?v=4";
 
 const $ = (id) => document.getElementById(id);
 let all = [],
@@ -107,6 +111,80 @@ const bankMeaning = {
   Revoked:
     "The Bank lists this registration as revoked. Check the official record for the decision and any later registration.",
 };
+let pair = [], lastSearch = null;
+
+function why(row) {
+  if (!lastSearch) return "Example record";
+  const { query, mode } = lastSearch;
+  return matchReason(row, query, mode) || "Other row under this identifier";
+}
+function evidence(row, matched = true) {
+  const box = el("div", "", "evidence");
+  const info = statusEvidence(row, snapshot);
+  if (matched) box.append(el("strong", "Why this result"), el("div", why(row)));
+  box.append(el("div", info.identifier, "ident"), el("div", info.event));
+  if (info.edition) box.append(el("small", info.edition));
+  box.append(el("small", row.status + " in the copy checked " + info.checked + " UTC"));
+  return box;
+}
+
+function paintComparison() {
+  $("compare").hidden = !pair.length;
+  $("pair").replaceChildren();
+  $("copy-result").textContent = "";
+  const hash = comparisonLink(pair);
+  $("share-row").hidden = !hash;
+  $("pair-link").href = location.pathname + hash;
+  $("compare-note").textContent = pair.length < 2
+    ? "Choose one more ID. You can run another search without losing this selection."
+    : "Check dates describe the saved lists. Each regulator defines its own status.";
+  for (const item of pair) {
+    const column = el("div");
+    const rows = all.filter(r => r.number === item.id);
+    if (!rows.length) column.append(el("p", item.id + " was linked for " + item.checked + " but is absent from this copy."));
+    for (const row of rows) {
+      const info = statusEvidence(row, snapshot);
+      const card = el("article");
+      const bank = row.authority === "bank";
+      card.append(
+        el("p", bank ? "Bank of Canada · Payments" : "FINTRAC · Money services", "kicker"),
+        el("h3", row.legal), el("strong", row.status),
+      );
+      if (row.operating) card.append(el("div", "Operating as " + row.operating));
+      if (item.checked !== info.checked)
+        card.append(el("p", "Link dated " + item.checked + ". Showing another edition. Verify the status again.", "note"));
+      card.append(evidence(row, false));
+      card.append(link(bank ? "Verify at Bank of Canada" : "Look up " + row.number + " at FINTRAC",
+        bank ? bankURL(row) : "https://fintrac-canafe.canada.ca/msb-esm/reg-eng"));
+      column.append(card);
+    }
+    const remove = el("button", "Remove this ID", "linkbutton");
+    remove.setAttribute("aria-label", "Remove " + item.id);
+    remove.onclick = () => {
+      changePair(item.id, false);
+      (pair.length ? $("compare") : $("query")).focus();
+    };
+    column.append(remove);
+    $("pair").append(column);
+  }
+  for (const input of $("rows").querySelectorAll("input")) syncChoice(input);
+}
+
+function syncChoice(input) {
+  input.checked = pair.some(x => x.id === input.value);
+  input.disabled = pair.length >= 2 && !input.checked;
+}
+function changePair(id, add) {
+  if (location.hash.startsWith("#compare=")) clearLink();
+  pair = pair.filter(item => item.id !== id);
+  if (add && pair.length < 2) {
+    const row = all.find(r => r.number === id);
+    pair.push({ id, checked: statusEvidence(row, snapshot).checked });
+  }
+  paintComparison();
+  if (add && pair.length === 2) $("compare").focus();
+}
+
 function payment(r) {
   $("report-title").textContent = "Bank of Canada · Payment services";
   const card = el("article"),
@@ -114,6 +192,7 @@ function payment(r) {
   card.append(
     el("span", r.status, "badge " + r.status.toLowerCase().replace(" ", "-")),
     el("h3", r.legal),
+    evidence(r),
     el("p", bankMeaning[r.status]),
     el(
       "p",
@@ -180,6 +259,7 @@ function detail(rows) {
       el("span", r.status, "badge " + r.status.toLowerCase()),
       el("h3", r.legal),
     );
+    card.append(evidence(r));
     context(card, r);
     for (const [label, val] of [
       ["Legal name", r.legal],
@@ -269,9 +349,20 @@ function render() {
           : "FINTRAC · " + r.number + " · " + r.status,
       ),
     );
-    if (r.operating) b.append(el("small", r.operating));
+    b.append(el("small", why(r)));
+    if (r.operating && !why(r).startsWith("Operating name")) b.append(el("small", r.operating));
     b.addEventListener("click", () => select(r.number, true));
-    $("rows").append(b);
+    const wrapper = el("div", "", "candidate");
+    const label = el("label", "", "choose");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = r.number;
+    input.setAttribute("aria-label", "Compare " + r.legal + " · " + r.number);
+    syncChoice(input);
+    input.onchange = () => changePair(input.value, input.checked);
+    label.append(input, "Compare");
+    wrapper.append(b, label);
+    $("rows").append(wrapper);
   }
   $("pages").hidden = hits.length <= settings.pageSize;
   $("prev").disabled = page === 0;
@@ -280,6 +371,7 @@ function render() {
     `Page ${page + 1} of ${Math.max(1, Math.ceil(hits.length / settings.pageSize))}`;
 }
 function results(examples = false) {
+  lastSearch = examples ? null : {query: $("query").value, mode: $("mode").value};
   page = 0;
   summary = "";
   if (examples) {
@@ -313,6 +405,17 @@ function lookup(q, authority = "") {
   results();
 }
 function followHash() {
+  if (location.hash.startsWith("#compare=")) {
+    const linked = linkedComparison(location.hash);
+    if (!linked) {
+      $("summary").textContent = "Invalid comparison link. Select two records to create another.";
+      return;
+    }
+    pair = linked;
+    paintComparison();
+    $("compare").focus();
+    return;
+  }
   const id = linkedAccount(location.hash);
   if (id) {
     const row = all.find((r) => r.number === id);
@@ -320,6 +423,7 @@ function followHash() {
     hits = row ? [row] : [];
     summary = "";
     page = 0;
+    lastSearch = {query:"", mode:"auto"};
     select(id);
     render();
     $("split").textContent = row
@@ -337,7 +441,7 @@ function followHash() {
   }
 }
 function clearLink() {
-  if (/^#(msb|psp)=/.test(location.hash))
+  if (/^#(msb|psp|compare)=/.test(location.hash))
     history.replaceState(null, "", location.pathname + location.search);
 }
 async function boot() {
@@ -415,9 +519,21 @@ async function boot() {
       render();
     }
   };
+  $("copy-pair").onclick = async () => {
+    const href = $("pair-link").href;
+    try {
+      await navigator.clipboard.writeText(href);
+      if ($("pair-link").href === href) $("copy-result").textContent = "Comparison link copied.";
+    } catch {
+      $("copy-result").textContent = "Use the dated link to copy its address.";
+    }
+  };
   window.addEventListener("hashchange", followHash);
   if (linkedNumber(location.hash) || linkedAccount(location.hash)) followHash();
-  else results(true);
+  else {
+    results(true);
+    if (location.hash.startsWith("#compare=")) followHash();
+  }
 }
 boot().catch(() => {
   $("summary").textContent =
