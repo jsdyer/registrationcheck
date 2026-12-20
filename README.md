@@ -2,6 +2,8 @@
 
 [Search the Canadian MSB registry](https://coolcode.ca/registrationcheck/) by FINTRAC registration number, legal name, operating name or submitted website. The result includes FINTRAC’s exact status and its registration, expiry, cessation and revocation dates where supplied.
 
+Previous and Next move through distinct public IDs in the current results. A FINTRAC number can cover several source rows. Select Compare this ID in the details panel or the corresponding checkbox in the list. The two controls share the same selection.
+
 <!-- coolcode:guide -->
 Search Wise across both registers. Filter by regulator and open the official record to distinguish applications, registrations, refusals and revocations. Select Compare beside two results. See which legal or operating names matched, then check the two IDs and source dates. A dated link opens the latest copy and flags a different check date. Each status applies to its own record. The withdrawal guide explains where to look for the sender of a bank deposit. FINTRAC lists businesses and services without identifying individual payments or endorsing a provider.
 <!-- /coolcode:guide -->

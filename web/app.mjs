@@ -168,6 +168,7 @@ function paintComparison() {
     $("pair").append(column);
   }
   for (const input of $("rows").querySelectorAll("input")) syncChoice(input);
+  syncChoice($("pick-id"));
 }
 
 function syncChoice(input) {
@@ -312,8 +313,30 @@ function detail(rows) {
   );
   $("details").append(share, verify);
 }
+// The details panel groups duplicate source rows under a single public ID.
+let recordIDs = [], position = -1;
+function navigate(offset) {
+  const id = recordIDs[position + offset];
+  if (!id) return;
+  const index = hits.findIndex(r => r.number === id);
+  const nextPage = Math.floor(index / settings.pageSize);
+  if (page !== nextPage) {
+    page = nextPage;
+    render();
+  }
+  select(id, true);
+}
+
 function select(n, move = false) {
   current = n;
+  position = recordIDs.indexOf(n);
+  $("file-nav").hidden = position < 0 || recordIDs.length < 2;
+  $("file-count").textContent = position < 0 ? "" : "ID "+num(position+1)+" of "+num(recordIDs.length);
+  $("file-prev").disabled = position <= 0;
+  $("file-next").disabled = position < 0 || position >= recordIDs.length - 1;
+  $("pick-record").hidden = position < 0;
+  $("pick-id").value = n;
+  syncChoice($("pick-id"));
   detail(all.filter((r) => r.number === n));
   for (const b of $("rows").querySelectorAll("button"))
     b.setAttribute("aria-pressed", String(b.dataset.number === n));
@@ -391,6 +414,7 @@ function results(examples = false) {
       $("status").value,
       $("authority").value,
     );
+  recordIDs = [...new Set(hits.map(row=>row.number))];
   const bank = hits.filter((r) => r.authority === "bank").length;
   $("split").textContent =
     num(hits.length - bank) + " FINTRAC · " + num(bank) + " Bank of Canada";
@@ -421,6 +445,7 @@ function followHash() {
     const row = all.find((r) => r.number === id);
     lookup(row?.legal || "", "bank");
     hits = row ? [row] : [];
+    recordIDs = row ? [id] : [];
     summary = "";
     page = 0;
     lastSearch = {query:"", mode:"auto"};
@@ -507,6 +532,18 @@ async function boot() {
     clearLink();
     lookup("");
   });
+  $("file-prev").onclick = () => navigate(-1);
+  $("file-next").onclick = () => navigate(1);
+  $("pick-id").onchange = e => changePair(e.target.value, e.target.checked);
+  $("edit-search").onclick = () => {
+    $("query").focus();
+    $("query").select();
+    $("lookup").scrollIntoView({block:"start"});
+  };
+  $("see-matches").onclick = () => {
+    const match = $("rows").querySelector("button[aria-pressed=true]");
+    (match || $("matches")).focus();
+  };
   $("prev").onclick = () => {
     if (page > 0) {
       page--;
