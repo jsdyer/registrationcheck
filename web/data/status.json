@@ -14,19 +14,19 @@
     "Registered": 4604,
     "Revoked": 409
   },
-  "data_sha256": "31de6a409d78e89291586da251488539237451d7f0af627ac403b76202883f35",
-  "failed_attempt_at": "2026-12-21T22:04:41+00:00",
+  "data_sha256": "d515b7d4dede59d21a89ee31d095a40371af89a5169ae4e877dee3ef33d3aa50",
+  "failed_attempt_at": "2026-12-28T16:26:34+00:00",
   "bank": {
     "source": "https://www.bankofcanada.ca/regulatory-oversight/retail-payments/psp-registry/",
     "api": "https://www.bankofcanada.ca/rps-api/cif2/accounts/list",
     "terms": "https://www.bankofcanada.ca/terms/",
-    "checked_at": "2026-12-21T22:04:42+00:00",
-    "source_sha256": "e0df52f1c8aaee2ee196a32f4808a336596235116f4aa4ddccbbc37b8badbdfc",
-    "record_count": 2440,
+    "checked_at": "2026-12-28T16:26:34+00:00",
+    "source_sha256": "8c81d2309812a5c749d0ca72555bb0b33c478dae7c99b4e7e9cfab31f9e4ec9d",
+    "record_count": 2464,
     "status_counts": {
-      "Registered": 1935,
-      "In Review": 420,
-      "Refused": 64,
+      "Registered": 1954,
+      "In Review": 424,
+      "Refused": 65,
       "Revoked": 21
     }
   }
